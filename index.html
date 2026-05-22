@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A&R Intelligence Suite — Runbook</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=DM+Sans:wght@300;400;500&display=swap');
+
+:root {
+  --chassis: #1a1a1a;
+  --panel: #212121;
+  --panel-light: #2a2a2a;
+  --panel-raised: #2e2e2e;
+  --inset: #161616;
+  --groove: #0d0d0d;
+  --led-green: #39ff14;
+  --led-amber: #ffb300;
+  --led-red: #ff3b3b;
+  --led-blue: #00cfff;
+  --led-dim: #1a2a1a;
+  --chrome: #8a8a8a;
+  --chrome-light: #b0b0b0;
+  --chrome-dark: #444;
+  --text-primary: #d4d4d4;
+  --text-dim: #666;
+  --text-label: #888;
+  --screw: #333;
+  --vu-off: #111;
+  --border-bevel-light: #3a3a3a;
+  --border-bevel-dark: #0a0a0a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #141414;
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.3) 2px, rgba(0,0,0,0.3) 3px),
+    repeating-linear-gradient(90deg, transparent, transparent 20px, rgba(255,255,255,0.01) 20px, rgba(255,255,255,0.01) 21px);
+  min-height: 100vh;
+  font-family: 'DM Sans', sans-serif;
+  padding: 32px 16px 80px;
+  color: var(--text-primary);
+}
+
+/* ─── MAIN RACK UNIT ─────────────────────────────────── */
+.rack {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+/* ─── RACK TOP FACEPLATE ─────────────────────────────── */
+.faceplate-top {
+  background: linear-gradient(180deg, #2c2c2c 0%, #222 40%, #1e1e1e 100%);
+  border: 1px solid var(--border-bevel-dark);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  padding: 18px 24px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow:
+    inset 0 1px 0 var(--border-bevel-light),
+    inset 0 -1px 0 var(--border-bevel-dark),
+    0 -2px 8px rgba(0,0,0,0.6);
+  position: relative;
+}
+
+.faceplate-top::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; top: 0; bottom: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 3px,
+    rgba(255,255,255,0.012) 3px,
+    rgba(255,255,255,0.012) 4px
+  );
+  border-radius: 6px 6px 0 0;
+  pointer-events: none;
+}
+
+.brand-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.brand-name {
+  font-family: 'Orbitron', monospace;
+  font-weight: 900;
+  font-size: 18px;
+  letter-spacing: 0.12em;
+  color: var(--chrome-light);
+  text-shadow: 0 0 20px rgba(180,180,180,0.2);
+}
+
+.brand-sub {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.header-meters {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+/* VU Meter strip */
+.vu-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.vu-row {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.vu-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: var(--text-dim);
+  width: 10px;
+  text-align: right;
+  margin-right: 4px;
+}
+
+.vu-seg {
+  width: 12px;
+  height: 8px;
+  border-radius: 1px;
+  background: var(--vu-off);
+  border: 1px solid #0a0a0a;
+  transition: background 0.1s;
+}
+
+.vu-seg.green { background: var(--led-green); box-shadow: 0 0 4px var(--led-green); }
+.vu-seg.amber { background: var(--led-amber); box-shadow: 0 0 4px var(--led-amber); }
+.vu-seg.red   { background: var(--led-red);   box-shadow: 0 0 4px var(--led-red); }
+
+/* Power LED */
+.power-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.power-led {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--led-green);
+  box-shadow: 0 0 8px var(--led-green), 0 0 16px rgba(57,255,20,0.3);
+  border: 1px solid #1a3a1a;
+  animation: breathe 3s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.power-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 8px;
+  color: var(--text-dim);
+  letter-spacing: 0.15em;
+}
+
+/* Screws */
+.screw {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #555, #2a2a2a);
+  border: 1px solid #1a1a1a;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.screw::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(45deg);
+  width: 6px;
+  height: 1px;
+  background: #1a1a1a;
+}
+
+.screws-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* ─── PROGRESS MODULE ────────────────────────────────── */
+.progress-module {
+  background: linear-gradient(180deg, #1e1e1e 0%, #1a1a1a 100%);
+  border-left: 1px solid var(--border-bevel-dark);
+  border-right: 1px solid var(--border-bevel-dark);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+}
+
+.prog-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 0.15em;
+  min-width: 80px;
+  text-transform: uppercase;
+}
+
+.led-bar-track {
+  flex: 1;
+  height: 14px;
+  background: var(--groove);
+  border-radius: 2px;
+  border: 1px solid #0a0a0a;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.8);
+  overflow: hidden;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+}
+
+.led-bar-seg {
+  flex: 1;
+  border-radius: 1px;
+  background: var(--vu-off);
+  transition: background 0.3s, box-shadow 0.3s;
+}
+
+.led-bar-seg.lit-green {
+  background: var(--led-green);
+  box-shadow: 0 0 4px var(--led-green);
+}
+
+.led-bar-seg.lit-amber {
+  background: var(--led-amber);
+  box-shadow: 0 0 4px var(--led-amber);
+}
+
+.led-bar-seg.lit-red {
+  background: var(--led-red);
+  box-shadow: 0 0 4px var(--led-red);
+}
+
+.prog-readout {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: var(--led-green);
+  text-shadow: 0 0 8px rgba(57,255,20,0.5);
+  min-width: 52px;
+  text-align: right;
+}
+
+/* ─── CHANNEL STRIP (use case block) ─────────────────── */
+.channel-strip {
+  background: linear-gradient(180deg, #202020 0%, #1c1c1c 100%);
+  border-left: 1px solid var(--border-bevel-dark);
+  border-right: 1px solid var(--border-bevel-dark);
+  border-bottom: 1px solid var(--border-bevel-dark);
+}
+
+.channel-strip + .channel-strip {
+  border-top: 1px solid var(--border-bevel-dark);
+}
+
+.channel-header {
+  background: linear-gradient(180deg, #282828 0%, #222 100%);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--border-bevel-dark);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+  cursor: pointer;
+  user-select: none;
+}
+
+.channel-header:hover {
+  background: linear-gradient(180deg, #2d2d2d 0%, #252525 100%);
+}
+
+.ch-num {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  min-width: 24px;
+}
+
+.ch-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(0,0,0,0.5);
+}
+
+.ch-led.green { background: var(--led-green); box-shadow: 0 0 6px var(--led-green); }
+.ch-led.amber { background: var(--led-amber); box-shadow: 0 0 6px var(--led-amber); }
+.ch-led.blue  { background: var(--led-blue);  box-shadow: 0 0 6px var(--led-blue); }
+
+.ch-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--chrome-light);
+  flex: 1;
+  text-transform: uppercase;
+}
+
+.ch-complete-badge {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: var(--led-green);
+  text-shadow: 0 0 6px var(--led-green);
+  letter-spacing: 0.1em;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.ch-complete-badge.visible { opacity: 1; }
+
+.ch-collapse-icon {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--text-dim);
+  transition: transform 0.2s;
+}
+
+.channel-body {
+  padding: 4px 0;
+  transition: max-height 0.3s ease;
+  overflow: hidden;
+}
+
+.channel-body.collapsed {
+  max-height: 0 !important;
+  padding: 0;
+}
+
+/* ─── STEP ITEMS ─────────────────────────────────────── */
+.step-row {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid rgba(0,0,0,0.3);
+  cursor: pointer;
+  transition: background 0.15s;
+  position: relative;
+}
+
+.step-row:last-child { border-bottom: none; }
+
+.step-row:hover { background: rgba(255,255,255,0.02); }
+
+.step-row.done { background: rgba(57,255,20,0.03); }
+
+/* Left gutter with LED */
+.step-gutter {
+  width: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 18px;
+  gap: 6px;
+  background: var(--inset);
+  border-right: 1px solid var(--border-bevel-dark);
+  flex-shrink: 0;
+}
+
+.step-led {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #1a1a1a;
+  border: 1px solid #0d0d0d;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.8);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.step-row.done .step-led {
+  background: var(--led-green);
+  box-shadow: 0 0 8px var(--led-green), inset 0 1px 0 rgba(255,255,255,0.3);
+}
+
+.step-idx {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 8px;
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+}
+
+/* Main step content */
+.step-content {
+  flex: 1;
+  padding: 14px 20px 14px 18px;
+}
+
+.step-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 5px;
+  flex-wrap: wrap;
+}
+
+.step-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.step-row.done .step-title {
+  color: var(--led-green);
+}
+
+.badge {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 2px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid;
+  flex-shrink: 0;
+}
+
+.badge-prep  { color: #aaa;            border-color: #333; }
+.badge-code  { color: var(--led-green); border-color: #1a3a10; }
+.badge-tool  { color: var(--led-blue);  border-color: #0a2535; }
+.badge-agent { color: var(--led-amber); border-color: #3a2a00; }
+.badge-ui    { color: #c084fc;          border-color: #2a1050; }
+
+/* Owner badges */
+.owner-badge {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 700;
+  flex-shrink: 0;
+  border: 1px solid;
+}
+.owner-tech {
+  color: #00cfff;
+  border-color: #003a50;
+  background: rgba(0, 207, 255, 0.06);
+}
+.owner-ar {
+  color: #ff9f43;
+  border-color: #4a2800;
+  background: rgba(255, 159, 67, 0.06);
+}
+.owner-both {
+  color: #c084fc;
+  border-color: #2a1050;
+  background: rgba(192, 132, 252, 0.06);
+}
+
+/* Name pills in header */
+.name-pills {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.name-pill {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 1px solid;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.name-pill-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+.pill-tech { color: #00cfff; border-color: #003a50; background: rgba(0,207,255,0.05); }
+.pill-tech .name-pill-dot { background: #00cfff; box-shadow: 0 0 4px #00cfff; }
+.pill-ar   { color: #ff9f43; border-color: #4a2800; background: rgba(255,159,67,0.05); }
+.pill-ar   .name-pill-dot { background: #ff9f43; box-shadow: 0 0 4px #ff9f43; }
+
+.step-desc {
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.65;
+  font-weight: 300;
+  max-width: 560px;
+}
+
+.step-code {
+  margin-top: 10px;
+  background: var(--groove);
+  border: 1px solid #1a1a1a;
+  border-left: 2px solid var(--led-green);
+  border-radius: 3px;
+  padding: 10px 14px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10.5px;
+  color: #7aff50;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-break: break-all;
+  box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);
+}
+
+/* ─── BOTTOM FACEPLATE ───────────────────────────────── */
+.faceplate-bottom {
+  background: linear-gradient(180deg, #222 0%, #2c2c2c 100%);
+  border: 1px solid var(--border-bevel-dark);
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.04),
+    inset 0 -1px 0 var(--border-bevel-light),
+    0 4px 16px rgba(0,0,0,0.6);
+}
+
+.bottom-info {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.reset-btn {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--inset);
+  border: 1px solid #333;
+  color: var(--text-dim);
+  padding: 7px 14px;
+  border-radius: 3px;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 1px 3px rgba(0,0,0,0.5);
+  transition: color 0.2s, border-color 0.2s, box-shadow 0.1s;
+}
+
+.reset-btn:hover {
+  color: var(--led-red);
+  border-color: var(--led-red);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 0 8px rgba(255,59,59,0.2);
+}
+
+.reset-btn:active {
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
+  transform: translateY(1px);
+}
+
+/* ─── OUTER RACK RAILS ───────────────────────────────── */
+.rack-rail {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 4px;
+  margin-bottom: 6px;
+}
+
+.rail-unit {
+  width: 18px;
+  height: 10px;
+  background: linear-gradient(180deg, #2a2a2a, #1a1a1a);
+  border-radius: 2px;
+  border: 1px solid #111;
+}
+
+/* ─── CLAUDE RESOURCE TAGS (inline on steps) ─────────── */
+.claude-resource-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.cr-tag {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  padding: 2px 7px;
+  border-radius: 2px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cr-tag::before {
+  content: '◆';
+  font-size: 6px;
+}
+
+.cr-mcp     { color: #a78bfa; border-color: #2d1f5e; background: rgba(167,139,250,0.05); }
+.cr-skill   { color: #34d399; border-color: #064e3b; background: rgba(52,211,153,0.05); }
+.cr-hook    { color: #fb923c; border-color: #431407; background: rgba(251,146,60,0.05); }
+.cr-memory  { color: #f472b6; border-color: #500724; background: rgba(244,114,182,0.05); }
+.cr-project { color: #60a5fa; border-color: #1e3a5f; background: rgba(96,165,250,0.05); }
+.cr-code    { color: #39ff14; border-color: #1a3a10; background: rgba(57,255,20,0.05); }
+.cr-search  { color: #fbbf24; border-color: #451a03; background: rgba(251,191,36,0.05); }
+.cr-agent   { color: #f87171; border-color: #450a0a; background: rgba(248,113,113,0.05); }
+
+/* ─── CH 04 RESOURCE PANEL ───────────────────────────── */
+.resource-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 4px 0;
+}
+
+@media (max-width: 600px) {
+  .resource-grid { grid-template-columns: 1fr; }
+}
+
+.resource-card {
+  background: var(--inset);
+  border: 1px solid #1a1a1a;
+  border-radius: 4px;
+  padding: 14px 16px;
+  margin: 2px 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.resource-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+}
+
+.rc-mcp::before     { background: #a78bfa; box-shadow: 0 0 8px #a78bfa; }
+.rc-skill::before   { background: #34d399; box-shadow: 0 0 8px #34d399; }
+.rc-hook::before    { background: #fb923c; box-shadow: 0 0 8px #fb923c; }
+.rc-memory::before  { background: #f472b6; box-shadow: 0 0 8px #f472b6; }
+.rc-project::before { background: #60a5fa; box-shadow: 0 0 8px #60a5fa; }
+.rc-code::before    { background: #39ff14; box-shadow: 0 0 8px #39ff14; }
+.rc-search::before  { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+.rc-agent::before   { background: #f87171; box-shadow: 0 0 8px #f87171; }
+
+.rc-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.rc-type {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 2px;
+  border: 1px solid;
+}
+
+.rc-name {
+  font-family: 'Orbitron', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--chrome-light);
+}
+
+.rc-use {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+
+.rc-desc {
+  font-size: 12px;
+  color: #555;
+  line-height: 1.6;
+  font-weight: 300;
+}
+
+.rc-steps {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.rc-step-ref {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 8px;
+  color: var(--text-dim);
+  border: 1px solid #222;
+  padding: 1px 5px;
+  border-radius: 2px;
+  letter-spacing: 0.05em;
+}
+
+.resource-section-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: #333;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 10px 24px 4px;
+}
+
+/* ─── ANIMATED VU METER ──────────────────────────────── */
+@keyframes vu-pulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="rack">
+
+  <!-- Rack rails top -->
+  <div class="rack-rail">
+    <div class="rail-unit"></div><div class="rail-unit"></div><div class="rail-unit"></div>
+    <div class="rail-unit"></div><div class="rail-unit"></div><div class="rail-unit"></div>
+    <div class="rail-unit"></div><div class="rail-unit"></div><div class="rail-unit"></div>
+    <div class="rail-unit"></div>
+  </div>
+
+  <!-- Top faceplate -->
+  <div class="faceplate-top">
+    <div class="screws-row">
+      <div class="screw"></div>
+    </div>
+
+    <div class="brand-block">
+      <div class="brand-name">A&R INTELLIGENCE SUITE</div>
+      <div class="brand-sub">Claude Runbook · Joint Venture Build · v1.0</div>
+      <div class="name-pills">
+        <div class="name-pill pill-tech"><div class="name-pill-dot"></div>JOSH — TECH</div>
+        <div class="name-pill pill-ar"><div class="name-pill-dot"></div>EMMANUEL — A&R</div>
+      </div>
+    </div>
+
+    <div class="header-meters">
+      <div class="vu-strip" id="vuMeter">
+        <div class="vu-row">
+          <span class="vu-label">L</span>
+          <div class="vu-seg green" id="l1"></div>
+          <div class="vu-seg green" id="l2"></div>
+          <div class="vu-seg green" id="l3"></div>
+          <div class="vu-seg green" id="l4"></div>
+          <div class="vu-seg green" id="l5"></div>
+          <div class="vu-seg amber" id="l6"></div>
+          <div class="vu-seg amber" id="l7"></div>
+          <div class="vu-seg red"   id="l8"></div>
+        </div>
+        <div class="vu-row">
+          <span class="vu-label">R</span>
+          <div class="vu-seg green" id="r1"></div>
+          <div class="vu-seg green" id="r2"></div>
+          <div class="vu-seg green" id="r3"></div>
+          <div class="vu-seg green" id="r4"></div>
+          <div class="vu-seg green" id="r5"></div>
+          <div class="vu-seg amber" id="r6"></div>
+          <div class="vu-seg amber" id="r7"></div>
+          <div class="vu-seg red"   id="r8"></div>
+        </div>
+      </div>
+
+      <div class="power-section">
+        <div class="power-led"></div>
+        <div class="power-label">PWR</div>
+      </div>
+    </div>
+
+    <div class="screws-row">
+      <div class="screw"></div>
+    </div>
+  </div>
+
+  <!-- Progress module -->
+  <div class="progress-module">
+    <span class="prog-label">PROGRESS</span>
+    <div class="led-bar-track" id="ledBar">
+      <!-- filled by JS -->
+    </div>
+    <span class="prog-readout" id="progReadout">00 / 14</span>
+  </div>
+
+  <!-- Owner legend -->
+  <div style="background:#161616; border-left:1px solid #0a0a0a; border-right:1px solid #0a0a0a; padding:10px 24px; display:flex; align-items:center; gap:20px; border-bottom: 1px solid #0a0a0a;">
+    <span style="font-family:'Share Tech Mono',monospace; font-size:9px; color:#444; letter-spacing:0.15em; text-transform:uppercase; min-width:80px;">OWNERSHIP</span>
+    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span class="owner-badge owner-tech">JOSH</span>
+        <span style="font-family:'Share Tech Mono',monospace; font-size:9px; color:#444;">Josh builds it</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span class="owner-badge owner-ar">EMMANUEL</span>
+        <span style="font-family:'Share Tech Mono',monospace; font-size:9px; color:#444;">Emmanuel provides it</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span class="owner-badge owner-both">BOTH</span>
+        <span style="font-family:'Share Tech Mono',monospace; font-size:9px; color:#444;">Do together</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CHANNEL 01 — INFLUENCER OUTREACH ═══ -->
+  <div class="channel-strip">
+    <div class="channel-header" onclick="toggleChannel(this)">
+      <span class="ch-num">CH 01</span>
+      <div class="ch-led green"></div>
+      <span class="ch-title">Influencer Outreach Automation</span>
+      <span class="ch-complete-badge" id="badge-0">● ALL STEPS COMPLETE</span>
+      <span class="ch-collapse-icon">▼</span>
+    </div>
+    <div class="channel-body" style="max-height:1000px">
+
+      <div class="step-row" onclick="toggle(this)">
+        <div class="step-gutter">
+          <div class="step-led"></div>
+          <span class="step-idx">1.1</span>
+        </div>
+        <div class="step-content">
+          <div class="step-top">
+            <span class="step-title">Build your influencer data format</span>
+            <span class="badge badge-prep">PREP</span>
+            <span class="owner-badge owner-ar">EMMANUEL</span>
+          </div>
+          <div class="step-desc">Your A&R partner compiles this — it's their network. Create a shared CSV or Google Sheet: Name, Handle, Platform, Niche, Follower Count, Email/DM, Past Collab Y/N. This is the input Claude reads from each campaign run.</div>
+          <div class="claude-resource-row">
+            <span class="cr-tag cr-project">Claude Projects</span>
+            <span class="cr-tag cr-memory">Memory</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-row" onclick="toggle(this)">
+        <div class="step-gutter">
+          <div class="step-led"></div>
+          <span class="step-idx">1.2</span>
+        </div>
+        <div class="step-content">
+          <div class="step-top">
+            <span class="step-title">Write your reusable campaign brief prompt</span>
+            <span class="badge badge-prep">PREP</span>
+            <span class="owner-badge owner-both">BOTH</span>
+          </div>
+          <div class="step-desc">A&R brings the campaign vision — goals, tone, talking points, CTA. You translate it into a structured Claude system prompt. Do this together in one session so the output matches the A&R's voice exactly.</div>
+          <div class="claude-resource-row">
+            <span class="cr-tag cr-skill">Custom Skill / System Prompt</span>
+            <span class="cr-tag cr-memory">Memory</span>
+            <span class="cr-tag cr-project">Claude Projects</span>
+          </div>
+          <div class="step-code">System: You are a music campaign outreach specialist for [Artist/Brand].
+Campaign: [Name], running [Dates] on TikTok + Instagram.
+Tone: casual, direct, no corporate speak.
+For each influencer, write a personalized DM under 150 words.
+Reference their niche and why they're a fit.</div>
+        </div>
+      </div>
+
+      <div class="step-row" onclick="toggle(this)">
+        <div class="step-gutter">
+          <div class="step-led"></div>
+          <span class="step-idx">1.3</span>
+        </div>
+        <div class="step-content">
+          <div class="step-top">
+            <span class="step-title">Build the outreach artifact in Claude</span>
+            <span class="badge badge-code">ARTIFACT</span>
+            <span class="owner-badge owner-tech">JOSH</span>
+          </div>
+          <div class="step-desc">You build this. Ask Claude to create a React artifact: paste-in CSV area, campaign brief field, "Generate Outreach" button. It calls the Claude API and outputs personalized messages per influencer side by side. Hand the link to A&R when done.</div>
+          <div class="claude-resource-row">
+            <span class="cr-tag cr-skill">Claude Artifact (React)</span>
+            <span class="cr-tag cr-agent">Claude API</span>
+          </div>
+          <div class="step-code">Prompt: "Build a React artifact that takes a CSV of influencers
+and a campaign brief, calls the Claude API, and outputs
+a personalized outreach DM for each person."</div>
+        </div>
+      </div>
+
+      <div class="step-row" onclick="toggle(this)">
+        <div class="step-gutter">
+          <div class="step-led"></div>
+          <span class="step-idx">1.4</span>
+        </div>
+        <div class="step-content">
+          <div class="step-top">
+            <span class="step-title">Connect Gmail via MCP for direct drafting</span>
+            <span class="badge badge-tool">MCP</span>
+            <span class="owner-badge owner-tech">JOSH</span>
+          </div>
+          <div class="step-desc">You set this up. In Claude.ai → Tools → Connect Gmail. Once live, A&R can say "Draft this outreach to [email]" and Claude writes directly to their Gmail drafts. Skip if DMs are the primary outreach channel.</div>
+          <div class="claude-resource-row">
+            <span class="cr-tag cr-mcp">Gmail MCP</span>
+            <span class="cr-tag cr-hook">Post-action Hook</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══ CHANNEL 02 — TREND REPORTS ═══ -->
+  <div class="channel-strip">
+    <div class="channel-header" onclick="toggleChannel(this)">
+      <span class="ch-num">CH 02</span>
+      <div class="ch-led amber"></div>
+      <span class="ch-title">Viral Trend Reports</span>
+      <span class="ch-complete-badge" id="badge-1">● ALL STEPS COMPLETE</span>
+      <span class="ch-collapse-icon">▼</span>
+    </div>
+    <div class="channel-body" style="max-height:1000px">
+
+      <div class="step-row" onclick="toggle(this)">
+        <div class="step-gutter">
+          <div class="step-led"></div>
+          <span class="step-idx">2.1</span>
+        </div>
+        <div class="step-content">
+          <div class="step-top">
+            <span class="step-title">Define your report schema</span>
+            <span class="badge badge-prep">PREP</span>
+            <span class="owner-badge owner-ar">EMMANUEL</span>
+          </div>
+          <div class="step-desc">A&R decides what matters to them weekly — Trending Audio, Viral Formats, Hashtag Momentum, Rising Artists, Platform Notes. They write it down in plain language. You convert it into Claude's output structure.</div>
+          <div class="claude-resource-row">
+            <span class="cr-tag cr-skill">Output Schema / Skill</span>
+            <span class="cr-tag cr-project">Claude Projects</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-row" onclick="toggle(this)">
+        <div class="step-gutter">
+          <div class="step-led"></div>
+          <span class="step-idx">2.2</span>
+        </div>
+        <div class="step-content">
+          <div class="step-top">
+            <span class="step-title">Test with Claude + Web Search first</span>
+            <span class="badge badge-tool">WEB SEARCH</span>
+            <span class="owner-badge owner-both">BOTH</span>
+          </div>
+          <div class="step-desc">Do this together. You run the prompt, A&R reviews the output quality and gives real-time feedback — is it surfacing the right artists, the right platforms, the right signal? Iterate until it reads like something they'd actually use.</div>
+          <div class="claude-resource-row">
+            <span class="cr-tag cr-search">Web Search Tool</span>
+            <span class="cr-tag cr-skill">Prompt Skill</span>
+          </div>
+          <div class="step-code">You are a music industry trend analyst. Search the web for
+what's going viral on TikTok and Instagram this week in music.
+Return a structured report: Trending Audio, Viral Formats,
+Hashtag Momentum, Rising Artists. Name actual sounds,
+creators, and engagement signals — be specific.</div>
+        </div>
+      </div>
+
+      <div class="step-row" onclick="toggle(this)">
+        <div class="step-gutter">
+          <div class="step-led"></div>
+          <span class="step-idx">2.3</span>
+        </div>
+        <div class="step-content">
+          <div class="step-top">
+            <span class="step-title">Build the Trend Report artifact</span>
+            <span class="badge badge-code">ARTIFACT</span>
+            <span class="owner-badge owner-tech">JOSH</span>
+          </div>
+          <div class="step-desc">You build this. Ask Claude to create a React artifact with a one-click "Run Weekly Trend Report" button. It calls the Claude API with web search enabled and renders the report in clean sections. A&R gets a link — they hit one button, report generates.</div>
+          <div class="claude-resource-row">
+            <span class="cr-tag cr-skill">Claude Artifact (React)</span>
+            <span class="cr-tag cr-search">Web Search Tool</span>
+            <span class="cr-tag cr-agent">Claude API</span>
+          </div>
+          <div class="step-code">Prompt: "Build a React artifact with a button to generate
+a weekly viral music trend report. Use the Claude API
+with web_search enabled. Display results in sections:
+Trending Audio, Viral Formats, Hashtags, Rising Artists."</div>
+        </div>
+      </div>
+
+      <div class="step-row" onclick="toggle(this)">
+        <div class="step-gutter">
+          <div class="step-led"></div>
+          <span class="step-idx">2.4</span>
+        </div>
+        <div class="step-content">
+          <div class="step-top">
+            <span class="step-title">Route weekly report to Slack or email</span>
+            <span class="badge badge-tool">MCP</span>
+            <span class="owner-badge owner-tech">JOSH</span>
+          </div>
+          <div class="step-desc">You connect Slack in Claude.ai and wire up the weekly post to a shared #trends channel. A&R just checks Slack on Monday morning — fresh report already there. No prompting, no tools to operate.</div>
+          <div class="claude-resource-row">
+            <span class="cr-tag cr-mcp">Slack MCP</span>
+            <span class="cr-tag cr-hook">Scheduled Hook</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══ CHANNEL 03 — ARTIST DISCOVERY AGENT ═══ -->
+  <div class="channel-strip">
+    <div class="channel-header" onclick="toggleChannel(this)">
+      <span class="ch-num">CH 03</span>
+      <div class="ch-led blue"></div>
+      <span class="ch-title">Artist Discovery Agent</span>
+      <span class="ch-complete-badge" id="badge-2">● ALL STEPS COMPLETE</span>
+      <span class="ch-collapse-icon">▼</span>
+    </div>
+    <div class="channel-body" style="max-height:1200px">
+
+      <div class="step-row" onclick="toggle(this)">
+        <div class="step-gutter">
+          <div class="step-led"></div>
+          <span class="step-idx">3.1</span>
+        </div>
+        <div class="step-content">
+          <div class="step-top">
+            <span class="step-title">Define your A&R filter criteria</span>
+            <span class="badge badge-prep">PREP</span>
+            <span class="owner-badge owner-ar">EMMANUEL</span>
+          </div>
+          <div class="step-desc">This is pure A&R domain knowledge — what does "high-performing new artist" mean to them? Genre(s), follower range, monthly listener ceiling, engagement rate, posting frequency, region. They write it in plain language. You turn it into Claude's scoring rubric.</div>
+          <div class="claude-resource-row">
+            <span class="cr-tag cr-skill">Scoring Skill / Rubric</span>
+            <span class="cr-tag cr-memory">CLAUDE.md Config</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-row" onclick="toggle(this)">
+        <div class="step-gutter">
+          <div class="step-led"></div>
+          <span class="step-idx">3.2</span>
+        </div>
+        <div class="step-content">
+          <div class="step-top">
+            <span class="step-title">Set up Claude Code on the Mac mini</span>
+            <span class="badge badge-agent">AGENT</span>
+            <span class="owner-badge owner-tech">JOSH</span>
+          </div>
+          <div class="step-desc">All you. Install Claude Code on the always-on Mac mini — this is the engine the autonomous discovery agent runs on. A&R doesn't touch this layer.</div>
+          <div class="claude-resource-row">
+            <span class="cr-tag cr-code">Claude Code</span>
+            <span class="cr-tag cr-memory">CLAUDE.md</span>
+          </div>
+          <div class="step-code">npm install -g @anthropic-ai/claude-code
+# Launch:
+claude</div>
+        </div>
+      </div>
+
+      <div class="step-row" onclick="toggle(this)">
+        <div class="step-gutter">
+          <div class="step-led"></div>
+          <span class="step-idx">3.3</span>
+        </div>
+        <div class="step-content">
+          <div class="step-top">
+            <span class="step-title">Build the discovery agent script in Claude Code</span>
+            <span class="badge badge-agent">AGENT</span>
+            <span class="owner-badge owner-tech">JOSH</span>
+          </div>
+          <div class="step-desc">All you. Use Claude Code to write the Python script — it searches TikTok sound charts, Spotify editorial, and music blogs, then scores artists against the A&R criteria from step 3.1. Claude writes and iterates the code for you.</div>
+          <div class="claude-resource-row">
+            <span class="cr-tag cr-code">Claude Code</span>
+            <span class="cr-tag cr-agent">Sub-agent Pattern</span>
+            <span class="cr-tag cr-search">Web Search Tool</span>
+          </div>
+          <div class="step-code">Claude Code prompt:
+"Write a Python script that:
+1. Scrapes TikTok trending sounds for emerging artists
+2. Checks if each artist has < 50k Spotify monthly listeners
+3. Scores them by follower growth rate and engagement
+4. Outputs a ranked JSON list of top 10 weekly discoveries"</div>
+        </div>
+      </div>
+
+      <div class="step-row" onclick="toggle(this)">
+        <div class="step-gutter">
+          <div class="step-led"></div>
+          <span class="step-idx">3.4</span>
+        </div>
+        <div class="step-content">
+          <div class="step-top">
+            <span class="step-title">Schedule nightly runs via cron</span>
+            <span class="badge badge-agent">AGENT</span>
+            <span class="owner-badge owner-tech">JOSH</span>
+          </div>
+          <div class="step-desc">All you. Set the cron job on the Mac mini so the agent runs every night at 2am. Invisible infrastructure — A&R just wakes up to results.</div>
+          <div class="claude-resource-row">
+            <span class="cr-tag cr-hook">Scheduled Hook / Cron</span>
+            <span class="cr-tag cr-code">Claude Code Headless</span>
+          </div>
+          <div class="step-code">crontab -e
+# Add:
+0 2 * * * /usr/bin/python3 /path/to/artist_discovery.py</div>
+        </div>
+      </div>
+
+      <div class="step-row" onclick="toggle(this)">
+        <div class="step-gutter">
+          <div class="step-led"></div>
+          <span class="step-idx">3.5</span>
+        </div>
+        <div class="step-content">
+          <div class="step-top">
+            <span class="step-title">Pipe results to Slack or Google Sheets</span>
+            <span class="badge badge-tool">MCP</span>
+            <span class="owner-badge owner-both">BOTH</span>
+          </div>
+          <div class="step-desc">You wire up the output destination (Slack webhook or Sheets API). A&R decides where they want to see it and what the shortlist format should look like — ranked card, table, notes column for their reactions. Both of you QA the first few outputs together.</div>
+          <div class="claude-resource-row">
+            <span class="cr-tag cr-mcp">Slack MCP</span>
+            <span class="cr-tag cr-mcp">Google Drive MCP</span>
+            <span class="cr-tag cr-hook">Output Hook</span>
+          </div>
+          <div class="step-code"># Slack webhook (append to Python script):
+import requests
+requests.post(SLACK_WEBHOOK_URL, json={"text": artist_report})</div>
+        </div>
+      </div>
+
+      <div class="step-row" onclick="toggle(this)">
+        <div class="step-gutter">
+          <div class="step-led"></div>
+          <span class="step-idx">3.6</span>
+        </div>
+        <div class="step-content">
+          <div class="step-top">
+            <span class="step-title">Access remotely via Tailscale</span>
+            <span class="badge badge-agent">AGENT</span>
+            <span class="owner-badge owner-tech">JOSH</span>
+          </div>
+          <div class="step-desc">All you. Install Tailscale on the Mac mini and your phone so you can SSH in from anywhere to check logs, tweak filter criteria, or trigger a manual run. A&R never needs to touch the agent — they just consume the output.</div>
+          <div class="claude-resource-row">
+            <span class="cr-tag cr-code">Claude Code Remote</span>
+            <span class="cr-tag cr-agent">Headless Agent</span>
+          </div>
+          <div class="step-code">brew install tailscale
+sudo tailscale up
+# SSH from phone:
+ssh user@mini.tailnet-name.ts.net</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══ CHANNEL 04 — CLAUDE RESOURCES ═══ -->
+  <div class="channel-strip">
+    <div class="channel-header" onclick="toggleChannel(this)">
+      <span class="ch-num">CH 04</span>
+      <div class="ch-led" style="background:#a78bfa; box-shadow: 0 0 6px #a78bfa;"></div>
+      <span class="ch-title">Claude Resource Reference</span>
+      <span class="ch-complete-badge" id="badge-3">● ALL STEPS COMPLETE</span>
+      <span class="ch-collapse-icon">▼</span>
+    </div>
+    <div class="channel-body" style="max-height:4000px">
+
+      <div class="resource-section-label">── MCP SERVERS ─────────────────────────────</div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; padding: 4px 24px;">
+
+        <div class="resource-card rc-mcp">
+          <div class="rc-header">
+            <span class="rc-type cr-tag cr-mcp">MCP</span>
+            <span class="rc-name">Gmail MCP</span>
+          </div>
+          <div class="rc-use">Used in → Outreach (1.4)</div>
+          <div class="rc-desc">Lets Claude draft, send, and read Gmail directly. Emmanuel can say "draft this to [contact]" and it writes to his drafts folder. Connect via Claude.ai → Tools.</div>
+        </div>
+
+        <div class="resource-card rc-mcp">
+          <div class="rc-header">
+            <span class="rc-type cr-tag cr-mcp">MCP</span>
+            <span class="rc-name">Slack MCP</span>
+          </div>
+          <div class="rc-use">Used in → Trend Reports (2.4), Discovery (3.5)</div>
+          <div class="rc-desc">Posts messages, creates channels, reads threads. Powers the weekly trend report drop and nightly artist shortlist delivery to your shared workspace.</div>
+        </div>
+
+        <div class="resource-card rc-mcp">
+          <div class="rc-header">
+            <span class="rc-type cr-tag cr-mcp">MCP</span>
+            <span class="rc-name">Google Drive MCP</span>
+          </div>
+          <div class="rc-use">Used in → Discovery (3.5)</div>
+          <div class="rc-desc">Read/write Google Sheets and Docs. Use this to append the artist shortlist to a shared Sheet Emmanuel can annotate with his A&R notes and reaction scores.</div>
+        </div>
+
+        <div class="resource-card rc-mcp">
+          <div class="rc-header">
+            <span class="rc-type cr-tag cr-mcp">MCP</span>
+            <span class="rc-name">Spotify / TikTok MCP</span>
+          </div>
+          <div class="rc-use">Used in → Discovery (3.3)</div>
+          <div class="rc-desc">Community MCP servers exist for Spotify artist data. TikTok data requires scraping or an unofficial API wrapper. Josh builds this layer into the agent script.</div>
+        </div>
+
+      </div>
+
+      <div class="resource-section-label" style="margin-top:10px;">── SKILLS & PROMPTS ─────────────────────────</div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; padding: 4px 24px;">
+
+        <div class="resource-card rc-skill">
+          <div class="rc-header">
+            <span class="rc-type cr-tag cr-skill">SKILL</span>
+            <span class="rc-name">Outreach Skill</span>
+          </div>
+          <div class="rc-use">Used in → Outreach (1.2, 1.3)</div>
+          <div class="rc-desc">A saved system prompt that encodes Emmanuel's outreach voice, campaign structure, and DM format. Josh builds it once, reuse it every campaign. Stored in a Claude Project.</div>
+        </div>
+
+        <div class="resource-card rc-skill">
+          <div class="rc-header">
+            <span class="rc-type cr-tag cr-skill">SKILL</span>
+            <span class="rc-name">Trend Report Schema</span>
+          </div>
+          <div class="rc-use">Used in → Trend Reports (2.1, 2.2)</div>
+          <div class="rc-desc">A reusable prompt schema that defines exactly what sections the weekly report must contain and in what order. Emmanuel signs off on the structure, Josh encodes it.</div>
+        </div>
+
+        <div class="resource-card rc-skill">
+          <div class="rc-header">
+            <span class="rc-type cr-tag cr-skill">SKILL</span>
+            <span class="rc-name">Artist Scoring Rubric</span>
+          </div>
+          <div class="rc-use">Used in → Discovery (3.1, 3.3)</div>
+          <div class="rc-desc">The A&R filter criteria translated into a Claude-readable scoring prompt. Weights each signal (growth rate, listener count, engagement) and outputs a ranked score per artist.</div>
+        </div>
+
+        <div class="resource-card rc-skill">
+          <div class="rc-header">
+            <span class="rc-type cr-tag cr-skill">SKILL</span>
+            <span class="rc-name">CLAUDE.md Config</span>
+          </div>
+          <div class="rc-use">Used in → Discovery (3.2, 3.3)</div>
+          <div class="rc-desc">The project-level instruction file Claude Code reads at startup. Tells the agent what the venture does, who the users are, what scoring criteria to apply, and how to format outputs.</div>
+          <div class="step-code" style="margin-top:8px; font-size:10px;"># CLAUDE.md
+Project: A&R Discovery Agent
+Owner: Josh (tech) + Emmanuel (A&R)
+Goal: Surface high-potential artists daily
+Output: Ranked JSON → Slack #discoveries</div>
+        </div>
+
+      </div>
+
+      <div class="resource-section-label" style="margin-top:10px;">── HOOKS & AUTOMATION ───────────────────────</div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; padding: 4px 24px;">
+
+        <div class="resource-card rc-hook">
+          <div class="rc-header">
+            <span class="rc-type cr-tag cr-hook">HOOK</span>
+            <span class="rc-name">Scheduled Hook</span>
+          </div>
+          <div class="rc-use">Used in → Trend Reports (2.4), Discovery (3.4)</div>
+          <div class="rc-desc">Trigger Claude tasks on a schedule — nightly artist discovery runs, Monday morning trend reports. Implemented via cron on the Mac mini calling Claude Code in headless mode.</div>
+          <div class="step-code" style="margin-top:8px; font-size:10px;"># Headless Claude Code trigger
+0 2 * * * claude --headless run discover.md</div>
+        </div>
+
+        <div class="resource-card rc-hook">
+          <div class="rc-header">
+            <span class="rc-type cr-tag cr-hook">HOOK</span>
+            <span class="rc-name">Post-action Hook</span>
+          </div>
+          <div class="rc-use">Used in → Outreach (1.4)</div>
+          <div class="rc-desc">After Claude generates outreach copy, a hook triggers the Gmail MCP to draft it automatically — no manual copy-paste. Emmanuel reviews and hits send from his drafts.</div>
+        </div>
+
+        <div class="resource-card rc-hook">
+          <div class="rc-header">
+            <span class="rc-type cr-tag cr-hook">HOOK</span>
+            <span class="rc-name">Output Hook</span>
+          </div>
+          <div class="rc-use">Used in → Discovery (3.5)</div>
+          <div class="rc-desc">After the artist agent scores its list, an output hook fires to route results to Slack and append to Google Sheets simultaneously. Both outputs happen in one agent run.</div>
+        </div>
+
+        <div class="resource-card rc-hook">
+          <div class="rc-header">
+            <span class="rc-type cr-tag cr-hook">HOOK</span>
+            <span class="rc-name">Pre-prompt Hook</span>
+          </div>
+          <div class="rc-use">Future use</div>
+          <div class="rc-desc">Before any Claude run, inject fresh context — current date, latest chart data, recent Emmanuel notes — so every generation is aware of what just happened in the market.</div>
+        </div>
+
+      </div>
+
+      <div class="resource-section-label" style="margin-top:10px;">── PROJECTS, MEMORY & AGENTS ────────────────</div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; padding: 4px 24px 16px;">
+
+        <div class="resource-card rc-project">
+          <div class="rc-header">
+            <span class="rc-type cr-tag cr-project">PROJECT</span>
+            <span class="rc-name">Claude Projects</span>
+          </div>
+          <div class="rc-use">Used in → All channels</div>
+          <div class="rc-desc">Create one Claude Project per use case — Outreach, Trend Reports, Discovery. Each has its own system prompt, uploaded context files, and persistent memory. Keeps things clean and separated.</div>
+        </div>
+
+        <div class="resource-card rc-memory">
+          <div class="rc-header">
+            <span class="rc-type cr-tag cr-memory">MEMORY</span>
+            <span class="rc-name">Claude Memory</span>
+          </div>
+          <div class="rc-use">Used in → Outreach (1.1, 1.2)</div>
+          <div class="rc-desc">Claude remembers Emmanuel's preferences, past campaigns, tone notes, and influencer history across sessions. Means you never re-explain the context — Claude already knows the venture.</div>
+        </div>
+
+        <div class="resource-card rc-agent">
+          <div class="rc-header">
+            <span class="rc-type cr-tag cr-agent">AGENT</span>
+            <span class="rc-name">Sub-agent Pattern</span>
+          </div>
+          <div class="rc-use">Used in → Discovery (3.3)</div>
+          <div class="rc-desc">The discovery agent spawns sub-agents: one scrapes TikTok, one queries Spotify, one scores. Main agent aggregates and ranks. Built in Claude Code using the .claude/agents/ folder pattern.</div>
+          <div class="step-code" style="margin-top:8px; font-size:10px;">.claude/agents/
+  tiktok-scraper.md
+  spotify-checker.md
+  artist-scorer.md</div>
+        </div>
+
+        <div class="resource-card rc-code">
+          <div class="rc-header">
+            <span class="rc-type cr-tag cr-code">CLAUDE CODE</span>
+            <span class="rc-name">Headless Mode</span>
+          </div>
+          <div class="rc-use">Used in → Discovery (3.2, 3.4, 3.6)</div>
+          <div class="rc-desc">Run Claude Code without a UI — just a task file and an output. Perfect for scheduled cron jobs on the Mac mini. Claude reads the task, executes, outputs, exits. Fully autonomous.</div>
+          <div class="step-code" style="margin-top:8px; font-size:10px;">claude --headless \
+  --task "Run artist discovery" \
+  --output /reports/today.json</div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Bottom faceplate -->
+  <div class="faceplate-bottom">
+    <div class="bottom-info">Building Our Tech × A&R JV · May 2026</div>
+    <button class="reset-btn" onclick="resetAll()">⟳ Reset All</button>
+  </div>
+
+  <!-- Rack rails bottom -->
+  <div class="rack-rail" style="margin-top:6px; margin-bottom:0">
+    <div class="rail-unit"></div><div class="rail-unit"></div><div class="rail-unit"></div>
+    <div class="rail-unit"></div><div class="rail-unit"></div><div class="rail-unit"></div>
+    <div class="rail-unit"></div><div class="rail-unit"></div><div class="rail-unit"></div>
+    <div class="rail-unit"></div>
+  </div>
+
+</div><!-- /rack -->
+
+<script>
+const STORAGE_KEY = 'anr_runbook_v3';
+const TOTAL = 14;
+
+/* ─── CHANNEL COLLAPSE ────────────────────────── */
+function toggleChannel(header) {
+  const body = header.nextElementSibling;
+  const icon = header.querySelector('.ch-collapse-icon');
+  const collapsed = body.classList.toggle('collapsed');
+  icon.style.transform = collapsed ? 'rotate(-90deg)' : 'rotate(0deg)';
+}
+
+/* ─── STEP TOGGLE ─────────────────────────────── */
+function toggle(el) {
+  el.classList.toggle('done');
+  persist();
+  updateProgress();
+  checkChannelComplete();
+}
+
+/* ─── CHANNEL COMPLETE BADGES ─────────────────── */
+function checkChannelComplete() {
+  // Only check CH 01–03 (index 0–2), CH 04 is reference only
+  const channels = document.querySelectorAll('.channel-strip');
+  channels.forEach((ch, i) => {
+    if (i >= 3) return; // skip CH 04
+    const steps = ch.querySelectorAll('.step-row');
+    const done  = ch.querySelectorAll('.step-row.done');
+    const badge = document.getElementById('badge-' + i);
+    if (badge) {
+      badge.classList.toggle('visible', steps.length > 0 && done.length === steps.length);
+    }
+  });
+}
+
+/* ─── PROGRESS BAR ────────────────────────────── */
+function updateProgress() {
+  const done = document.querySelectorAll('.step-row.done').length;
+  const pct  = done / TOTAL;
+
+  const bar = document.getElementById('ledBar');
+  bar.innerHTML = '';
+  const NUM_SEGS = 28;
+  const lit = Math.round(pct * NUM_SEGS);
+  for (let i = 0; i < NUM_SEGS; i++) {
+    const seg = document.createElement('div');
+    seg.className = 'led-bar-seg';
+    if (i < lit) {
+      if (i < NUM_SEGS * 0.7)      seg.classList.add('lit-green');
+      else if (i < NUM_SEGS * 0.9) seg.classList.add('lit-amber');
+      else                          seg.classList.add('lit-red');
+    }
+    bar.appendChild(seg);
+  }
+
+  const readout = document.getElementById('progReadout');
+  readout.textContent = String(done).padStart(2,'0') + ' / ' + String(TOTAL).padStart(2,'0');
+  readout.style.color = done === TOTAL ? 'var(--led-amber)' : 'var(--led-green)';
+}
+
+/* ─── VU METER ANIMATION ──────────────────────── */
+function animateVU() {
+  const rows = [
+    ['l1','l2','l3','l4','l5','l6','l7','l8'],
+    ['r1','r2','r3','r4','r5','r6','r7','r8']
+  ];
+  rows.forEach(row => {
+    const level = Math.floor(Math.random() * 6) + 2;
+    row.forEach((id, i) => {
+      const seg = document.getElementById(id);
+      if (!seg) return;
+      if (i < level) {
+        seg.style.opacity = '1';
+        seg.style.boxShadow = `0 0 4px currentColor`;
+      } else {
+        seg.style.opacity = '0.08';
+        seg.style.boxShadow = 'none';
+      }
+    });
+  });
+}
+setInterval(animateVU, 120);
+animateVU();
+
+/* ─── PERSIST / RESTORE ───────────────────────── */
+function persist() {
+  const steps = document.querySelectorAll('.step-row');
+  const state = {};
+  steps.forEach((s, i) => { state[i] = s.classList.contains('done'); });
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+function restore() {
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch {}
+  const steps = document.querySelectorAll('.step-row');
+  steps.forEach((s, i) => { if (state[i]) s.classList.add('done'); });
+  updateProgress();
+  checkChannelComplete();
+}
+
+function resetAll() {
+  document.querySelectorAll('.step-row').forEach(s => s.classList.remove('done'));
+  try { localStorage.removeItem(STORAGE_KEY); } catch {}
+  updateProgress();
+  checkChannelComplete();
+}
+
+restore();
+</script>
+</body>
+</html>
